@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>SecureCart | Checkout walkthrough</title>
+<style>
+:root{color:#173b31;background:#f9f7f1;font:16px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(960px,92vw);margin:auto}header,footer{padding:20px 0;display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid #cbd3c5}header strong{font: bold 1.35rem Georgia,serif}a{color:#205446}main{padding:36px 0}h1,h2{font:normal clamp(2rem,6vw,3.6rem)/1.08 Georgia,serif;letter-spacing:-.035em;margin:.25em 0}h2{font-size:1.55rem}p{max-width:66ch}article{max-width:700px;padding:clamp(1.2rem,4vw,2.2rem);border:1px solid #cbd3c5;background:#fffdf8;border-radius:12px}.step{color:#435a51;font-size:.88rem}.controls{display:flex;gap:.6rem;margin-top:1.5rem}button{font:inherit;background:#183f34;color:white;border:1px solid #183f34;border-radius:6px;padding:8px 16px;cursor:pointer}button.secondary{background:transparent;color:#183f34}button:disabled{opacity:.5;cursor:default}a:focus-visible,button:focus-visible{outline:3px solid #a95426;outline-offset:3px}section{margin:2rem 0 0}footer{font-size:.9rem;border-top:1px solid #cbd3c5;border-bottom:0}.note{color:#495c50}code{overflow-wrap:anywhere}details{max-width:700px;margin-top:1em}summary{cursor:pointer;font-weight:650}
+</style></head><body>
+<header><strong>SecureCart</strong><a href="https://github.com/JayasriKannuchamy/SecureCart">Source on GitHub</a></header>
+<main><h1>Secure checkout walkthrough</h1>
+<p>Follow a ₹240 practice order from a customer’s cart to a staff member’s fulfilment queue. This static walkthrough uses outcomes recorded during local testing.</p>
+<article aria-live="polite"><div class="step" id="step">Customer · 1 of 4</div><h2 id="title">Sign in with two factors</h2><p id="body">A password opens a short verification session. An authenticator code completes sign-in. The service rotates the session token after verification.</p><div class="controls" hidden id="controls"><button class="secondary" id="back" type="button">Back</button><button id="next" type="button">Next step</button></div></article>
+<noscript><p>The customer placed a notebook order. Another customer received HTTP 404 when looking up the same order. After fresh MFA, staff shipped it. The customer saw the updated status after an API restart.</p></noscript>
+<section><h2>What was verified</h2><p>28 Pytest cases passed against PostgreSQL in the December 29, 2026 retest. Two simultaneous checkouts of one cart created a single order. Two simultaneous submissions of one valid authenticator code produced one successful sign-in.</p><p><a href="https://github.com/JayasriKannuchamy/SecureCart/blob/main/VERIFICATION.md">Read the verification record</a></p>
+<details><summary>Run the full application</summary><p>Download the project source, extract it and follow the README. On Windows, the supplied launcher uses Python 3.12 and Docker Desktop to run FastAPI with PostgreSQL. The recorded end-to-end testing ran on Linux. The Windows launcher still needs a target-laptop check.</p></details></section></main>
+<footer><span>Practice storefront · Python, FastAPI and PostgreSQL</span></footer>
+<script>
+const steps=[
+["Customer","Sign in with two factors","A password opens a short verification session. An authenticator code completes sign-in. The service rotates the session token after verification."],
+["Customer","Place a ₹240 notebook order","The server calculates the price and creates the order. In the browser retest, checkout returned HTTP 201 and the receipt persisted after refresh."],
+["Second customer","Check who can see the receipt","A second customer’s order list was empty. Looking up the first customer’s exact order ID returned HTTP 404, keeping the receipt private."],
+["Staff","Ship the same order","Promotion revoked the old session. After fresh MFA, staff marked the order shipped. The original buyer still saw the shipped order after the API process restarted."]];
+let i=0;const byId=id=>document.getElementById(id);
+function render(){byId("step").textContent=steps[i][0]+" · "+(i+1)+" of "+steps.length;byId("title").textContent=steps[i][1];byId("body").textContent=steps[i][2];byId("back").disabled=i===0;byId("next").textContent=i===steps.length-1?"Start again":"Next step";}
+byId("back").onclick=()=>{i=Math.max(0,i-1);render()};byId("next").onclick=()=>{i=(i+1)%steps.length;render()};byId("controls").hidden=false;render();
+</script></body></html>

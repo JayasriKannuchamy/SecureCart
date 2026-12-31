@@ -1,0 +1,60 @@
+name: securecart
+x-db: &db-base
+  image: postgres:16
+  volumes:
+    - ./db/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    - ./db/schema.sql:/opt/securecart/schema.sql:ro
+    - ./db/promote.sh:/opt/securecart/promote.sh:ro
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+    interval: 3s
+    timeout: 3s
+    retries: 40
+services:
+  db:
+    <<: *db-base
+    environment:
+      POSTGRES_DB: securecart
+      POSTGRES_USER: securecart_owner
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?Run bootstrap.py first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run bootstrap.py first}
+    volumes:
+      - securecart-data:/var/lib/postgresql/data
+      - ./db/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./db/schema.sql:/opt/securecart/schema.sql:ro
+      - ./db/promote.sh:/opt/securecart/promote.sh:ro
+  app:
+    build: {context: ., target: app}
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["127.0.0.1:8180:8000"]
+    environment:
+      APP_KEY: ${APP_KEY:?Run bootstrap.py first}
+      APP_ORIGIN: http://localhost:8180
+      DATABASE_URL: postgresql://securecart_app:${APP_DB_PASSWORD}@db:5432/securecart
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/catalog', timeout=2).close()"]
+      interval: 15s
+      start_period: 10s
+      timeout: 4s
+      retries: 5
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+  test-db:
+    <<: *db-base
+    profiles: [test]
+    environment:
+      POSTGRES_DB: securecart_test
+      POSTGRES_USER: securecart_owner
+      POSTGRES_PASSWORD: ${TEST_OWNER_PASSWORD:?Run bootstrap.py first}
+      APP_DB_PASSWORD: ${TEST_DB_PASSWORD:?Run bootstrap.py first}
+    tmpfs: [/var/lib/postgresql/data]
+  tests:
+    profiles: [test]
+    build: {context: ., target: test}
+    depends_on: {test-db: {condition: service_healthy}}
+    environment:
+      SECURECART_TEST_OWNER: postgresql://securecart_owner:${TEST_OWNER_PASSWORD}@test-db:5432/securecart_test
+      SECURECART_TEST_DB: postgresql://securecart_app:${TEST_DB_PASSWORD}@test-db:5432/securecart_test
+volumes:
+  securecart-data:
