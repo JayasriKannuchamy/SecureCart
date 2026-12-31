@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SecureCart · Paper Goods</title>
+    <link rel="stylesheet" href="/assets/store.css" />
+    <script src="/assets/store.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="brand">SecureCart<span> / Paper Goods</span></a
+      ><span id="identity">Guest</span>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="kicker">THE STATIONERY SHOP</p>
+        <h1>Small desk essentials.</h1>
+        <p>Browse the collection. Sign in to place a practice order.</p>
+      </section>
+      <div class="layout">
+        <div>
+          <section>
+            <h2>The collection</h2>
+            <div id="catalog"></div>
+          </section>
+          <section id="orders-panel" hidden>
+            <h2 id="orders-title">My orders</h2>
+            <div id="orders"></div>
+            <div id="order-detail" aria-live="polite"></div>
+          </section>
+        </div>
+        <aside>
+          <section id="account-panel">
+            <h2>Account</h2>
+            <div id="guest">
+              <div class="switch">
+                <button id="login-tab" type="button" aria-pressed="true">
+                  Sign in</button
+                ><button id="register-tab" type="button" aria-pressed="false">
+                  Register
+                </button>
+              </div>
+              <form id="credentials">
+                <label
+                  >Handle<input
+                    id="handle"
+                    required
+                    pattern="[A-Za-z0-9_]{3,32}"
+                    maxlength="32"
+                    autocomplete="username"
+                    title="3–32 letters, numbers or underscores" /></label
+                ><label
+                  >Password<input
+                    id="password"
+                    type="password"
+                    required
+                    minlength="15"
+                    maxlength="128"
+                    autocomplete="current-password"
+                /></label>
+                <p id="password-help" hidden>
+                  Use 15–128 characters. Have your authenticator app ready.
+                </p>
+                <button id="submit-credentials">Continue</button>
+              </form>
+            </div>
+            <div id="mfa" hidden>
+              <h3 id="mfa-title">Authenticator code</h3>
+              <div id="enrollment" hidden>
+                <p>
+                  In your authenticator, add a time-based account named
+                  SecureCart. Enter this setup key.
+                </p>
+                <code id="setup-key"></code>
+              </div>
+              <form id="verification">
+                <label
+                  >6-digit code<input
+                    id="code"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    required
+                    autocomplete="one-time-code" /></label
+                ><button>Verify code</button>
+              </form>
+              <button class="quiet" id="cancel">Back to sign in</button>
+            </div>
+            <div id="member" hidden>
+              <p id="member-label"></p>
+              <button class="quiet" id="logout">Sign out</button>
+            </div>
+          </section>
+          <section id="cart-panel" hidden>
+            <h2>Your cart</h2>
+            <div id="cart"></div>
+            <button id="checkout">Place practice order</button>
+            <p>No payment is collected.</p>
+          </section>
+          <div id="notice" role="status" aria-live="polite"></div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>
